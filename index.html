@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>目標清單</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="目標清單">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="claude:search" content="每日、每週、每月的目標清單。可新增目標、打勾完成，沒完成的會自動延到下一期。日曆風格，類似待辦清單或習慣追蹤工具。">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap");
+:root{color-scheme:light;--bg:#e6eef7;--card:#f8fbff;--ink:#0b1b33;--mute:#516684;--line:#bcd0e8;--accent:#0069a8;--on:#fff;--late:#b4236b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#050a18;--card:#0a1428;--ink:#d9f4ff;--mute:#7f9cbd;--line:#1d3557;--accent:#39e6ff;--on:#03121c;--late:#ff6fb5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#050a18;--card:#0a1428;--ink:#d9f4ff;--mute:#7f9cbd;--line:#1d3557;--accent:#39e6ff;--on:#03121c;--late:#ff6fb5}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:30rem;margin:0 auto;padding:1rem}
+.sheet{background:var(--card);border-radius:4px 4px 14px 14px;border-top:14px solid var(--accent);padding:1rem 1.1rem}
+h1{font:700 2.4rem/1.2 "Noto Serif TC",serif;margin:0}
+#sub{color:var(--mute);margin:.2rem 0 0}
+nav{display:flex;margin:1rem 0;border-bottom:2px solid var(--line)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:.6rem;color:var(--mute)}
+nav button[aria-pressed="true"]{color:var(--ink);border-color:var(--accent);font-weight:700}
+button,input{font:inherit;cursor:pointer}
+form{display:flex;gap:.5rem}
+input[type=text]{flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:text}
+form button{border:0;border-radius:8px;background:var(--accent);color:var(--on);padding:0 1rem}
+ul{list-style:none;padding:0;margin:.5rem 0 0}
+li{display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--line);padding:.7rem 0}
+li label{flex:1;display:flex;gap:.7rem;align-items:center;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+li input{width:1.35rem;height:1.35rem;flex:none;accent-color:var(--accent)}
+.done span{text-decoration:line-through;color:var(--mute)}
+small{display:block;color:var(--late)}
+li button{background:none;border:0;color:var(--mute);padding:.3rem .5rem}
+li.head{font-weight:700;padding-top:1.4rem;border-bottom:2px solid var(--accent)}
+#empty,#note{color:var(--mute);font-size:.9rem}
+body{min-height:100vh;font-family:"Chakra Petch","PingFang TC","Microsoft JhengHei",sans-serif;background-image:linear-gradient(color-mix(in srgb,var(--line) 40%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 40%,transparent) 1px,transparent 1px);background-size:28px 28px}
+.sheet{border:1px solid var(--accent);border-radius:0;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);box-shadow:inset 0 0 28px color-mix(in srgb,var(--accent) 22%,transparent)}
+h1{font-family:"Chakra Petch","PingFang TC",sans-serif;color:var(--accent);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent);letter-spacing:.08em}
+input[type=text],form button{border-radius:0}
+form button{font-weight:700;box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
+nav button[aria-pressed="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+li input{appearance:none;margin:0;border:2px solid var(--accent);transform:rotate(45deg) scale(.75);cursor:pointer}
+li input:checked{background:var(--accent);box-shadow:0 0 12px var(--accent)}
+li.head{color:var(--accent);letter-spacing:.1em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<div class="sheet">
+<h1 id="title"></h1>
+<p id="sub"></p>
+<nav>
+<button data-p="a" aria-pressed="true">總覽</button>
+<button data-p="d" aria-pressed="false">每日</button>
+<button data-p="w" aria-pressed="false">每週</button>
+<button data-p="m" aria-pressed="false">每月</button>
+</nav>
+<form id="form"><input type="text" id="text" maxlength="100" aria-label="新目標" placeholder="新增一個目標" disabled><button>新增</button></form>
+<ul id="list"></ul>
+<p id="empty">載入中…</p>
+</div>
+<p id="note"></p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let tab='a',items={},ready=false,col=null,db=null,path='';
+const fmt=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+function start(p,d=new Date()){
+ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ if(p==='w')x.setDate(x.getDate()-(x.getDay()+6)%7);
+ if(p==='m')x.setDate(1);
+ return x;
+}
+function late(p,from){
+ const a=new Date(from+'T00:00'),b=start(p);
+ if(p==='m')return (b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();
+ return Math.round((b-a)/864e5/(p==='w'?7:1));
+}
+function render(){
+ const all=tab==='a',p0=all?'d':tab,now=new Date(),s=start(p0);
+ $('form').style.display=all?'none':'';
+ const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+ const end=new Date(s);end.setDate(end.getDate()+6);
+ $('title').textContent=p0==='d'?(now.getMonth()+1)+'月'+now.getDate()+'日':p0==='w'?'本週':(now.getMonth()+1)+'月';
+ // 未完成的一直留在清單上（自動延期）；完成的只顯示在完成的那一期
+ const pick=p=>Object.entries(items).filter(([,g])=>g.period===p&&(!g.doneKey||g.doneKey===fmt(start(p))))
+  .sort((a,b)=>!!a[1].doneKey-!!b[1].doneKey||a[1].created-b[1].created);
+ const done=a=>a.filter(([,g])=>g.doneKey).length;
+ const show=pick(p0),n=done(show);
+ $('sub').textContent=(p0==='d'?'星期'+'日一二三四五六'[now.getDay()]:p0==='w'?md(s)+' 到 '+md(end):now.getFullYear()+'年')+(!all&&show.length?'，完成 '+n+'／'+show.length:'');
+ const row=([id,g])=>{
+  const li=document.createElement('li'),label=document.createElement('label'),box=document.createElement('input'),span=document.createElement('span'),del=document.createElement('button');
+  box.type='checkbox';box.checked=!!g.doneKey;
+  box.onchange=()=>save(id,{...g,doneKey:box.checked?fmt(start(g.period)):null});
+  span.textContent=g.text;
+  const k=g.doneKey?0:late(g.period,g.start);
+  if(k>0){const t=document.createElement('small');t.textContent='已延期 '+k+{d:' 天',w:' 週',m:' 個月'}[g.period];span.append(t)}
+  if(g.doneKey)li.className='done';
+  label.append(box,span);
+  del.textContent='刪除';
+  del.onclick=()=>{if(del.textContent==='刪除'){del.textContent='確定刪除？';setTimeout(()=>del.textContent='刪除',3000)}else save(id,null)};
+  li.append(label,del);return li;
+ };
+ const section=p=>{
+  const a=pick(p),h=document.createElement('li');h.className='head';
+  h.textContent={d:'今天',w:'本週',m:'本月'}[p]+(!ready?'':a.length?'　完成 '+done(a)+'／'+a.length:'　尚無目標');
+  return [h,...a.map(row)];
+ };
+ $('list').replaceChildren(...(all?['d','w','m'].flatMap(section):show.map(row)));
+ $('empty').textContent=!ready?'載入中…':all||show.length?'':'還沒有目標，在上面輸入第一個吧。';
+}
+async function save(id,g){
+ if(g)items[id]=g;else delete items[id];
+ render();
+ try{
+  if(col){const ref=db.doc(path+'/'+id);await(g?ref.set(g):ref.delete())}
+  else localStorage.setItem('goals',JSON.stringify(items));
+ }catch(e){$('note').textContent='儲存失敗，這次的變更可能不會保留，請重新整理後再試。'}
+}
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const text=$('text').value.trim();
+ if(!text||!ready)return;
+ $('text').value='';
+ save(Date.now().toString(36)+Math.random().toString(36).slice(2,6),{text,period:tab,start:fmt(start(tab)),doneKey:null,created:Date.now()});
+};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ tab=b.dataset.p;
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ render();
+});
+function open(){ready=true;$('text').disabled=false;render()}
+function local(){
+ try{items=JSON.parse(localStorage.getItem('goals'))||{}}catch(e){}
+ $('note').textContent='資料只存在這支手機裡。';
+ open();
+}
+function init(){local();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}
+render();init();
+setInterval(render,60000);
+document.addEventListener('visibilitychange',render);
+})();
+</script>
+</body>
+</html>
